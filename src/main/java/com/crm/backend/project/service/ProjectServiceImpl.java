@@ -1,6 +1,6 @@
 package com.crm.backend.project.service;
 
-import com.crm.backend.project.model.Project;
+import com.crm.backend.project.dto.ProjectDto;
 import com.crm.backend.project.repository.ProjectRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -14,7 +14,9 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public List<Project> getProjects() {
-        return projectRepository.findAll();
+    public List<ProjectDto> getProjects() {
+        return projectRepository.findAll().stream()
+                .map(ProjectDto::from)
+                .toList();
     }
 }

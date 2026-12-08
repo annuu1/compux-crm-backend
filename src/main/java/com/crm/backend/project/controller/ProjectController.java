@@ -1,6 +1,6 @@
 package com.crm.backend.project.controller;
 
-import com.crm.backend.project.model.Project;
+import com.crm.backend.project.dto.ProjectDto;
 import com.crm.backend.project.service.ProjectService;
 import java.util.List;
 
@@ -25,14 +25,14 @@ public class ProjectController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<?>> getAllProjects() {
+    public ResponseEntity<ApiResponse<List<ProjectDto>>> getAllProjects() {
         var projects = projectService.getProjects();
         ApiStatus status = new ApiStatus(
             true,
             1,
             "Project Details REtrieved Successfully"
         );
-        ApiResponse<?> response = new ApiResponse(
+        ApiResponse<List<ProjectDto>> response = new ApiResponse<>(
             status,
             projects
         );
