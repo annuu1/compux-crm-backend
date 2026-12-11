@@ -2,18 +2,17 @@ package com.crm.backend.integration.webhook.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.crm.backend.contact.model.Contact;
 import com.crm.backend.contact.repository.ContactRepository;
 import com.crm.backend.integration.webhook.dto.LeadWebhookRequest;
+import jakarta.validation.Validation;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 class LeadWebhookControllerTest {
 
@@ -22,7 +21,7 @@ class LeadWebhookControllerTest {
         ContactRepository repository = org.mockito.Mockito.mock(ContactRepository.class);
         UUID projectId = UUID.randomUUID();
         when(repository.existsProject(projectId)).thenReturn(true);
-        LeadWebhookController controller = new LeadWebhookController(repository, "");
+        LeadWebhookController controller = new LeadWebhookController(repository);
         LeadWebhookRequest request = LeadWebhookRequest.builder()
                 .fullName("Jordan Lee")
                 .email("jordan@example.com")
@@ -48,15 +47,16 @@ class LeadWebhookControllerTest {
     }
 
     @Test
-    void requiresProjectWhenNoDefaultIsConfigured() {
-        ContactRepository repository = org.mockito.Mockito.mock(ContactRepository.class);
-        LeadWebhookController controller = new LeadWebhookController(repository, "");
-        LeadWebhookRequest request = LeadWebhookRequest.builder().fullName("Jordan Lee").build();
+    void requiresProjectIdInPayload() {
+        LeadWebhookRequest request = LeadWebhookRequest.builder()
+                .fullName("Jordan Lee")
+                .phone("555-0100")
+                .build();
 
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class,
-                () -> controller.getLeads(request));
-
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        try (var validatorFactory = Validation.buildDefaultValidatorFactory()) {
+            var violations = validatorFactory.getValidator().validate(request);
+            assertEquals(1, violations.size());
+            assertEquals("projectId", violations.iterator().next().getPropertyPath().toString());
+        }
     }
 }

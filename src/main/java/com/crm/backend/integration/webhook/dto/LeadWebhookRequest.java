@@ -2,6 +2,7 @@ package com.crm.backend.integration.webhook.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -29,5 +30,6 @@ public class LeadWebhookRequest {
     @Size(max = 2000, message = "description must be at most 2000 characters")
     private String description;        // optional
 
-    private UUID projectId;             // optional when a default project is configured
+    @NotNull(message = "projectId is required")
+    private UUID projectId;
 }

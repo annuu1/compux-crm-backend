@@ -9,10 +9,8 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
@@ -26,19 +24,15 @@ public class LeadWebhookController{
     private static final Logger logger = LoggerFactory.getLogger(LeadWebhookController.class);
 
     private final ContactRepository contactRepository;
-    private final String defaultProjectId;
 
-    public LeadWebhookController(
-            ContactRepository contactRepository,
-            @Value("${lead-webhook.default-project-id:}") String defaultProjectId) {
+    public LeadWebhookController(ContactRepository contactRepository) {
         this.contactRepository = contactRepository;
-        this.defaultProjectId = defaultProjectId;
     }
 
     @PostMapping("/leads")
     public ResponseEntity<ApiResponse<Contact>> getLeads(@Valid @RequestBody LeadWebhookRequest request) {
 
-        UUID projectId = resolveProjectId(request.getProjectId());
+        UUID projectId = request.getProjectId();
         if (!contactRepository.existsProject(projectId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown projectId: " + projectId);
         }
@@ -75,19 +69,4 @@ public class LeadWebhookController{
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(status, contact));
     }
 
-    private UUID resolveProjectId(UUID requestProjectId) {
-        if (requestProjectId != null) {
-            return requestProjectId;
-        }
-        if (!StringUtils.hasText(defaultProjectId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "projectId is required unless lead-webhook.default-project-id is configured");
-        }
-        try {
-            return UUID.fromString(defaultProjectId);
-        } catch (IllegalArgumentException exception) {
-            throw new IllegalStateException("lead-webhook.default-project-id must be a UUID", exception);
-        }
-    }
 }

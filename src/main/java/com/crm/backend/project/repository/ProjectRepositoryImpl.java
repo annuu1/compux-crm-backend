@@ -1,3 +1,4 @@
+
 package com.crm.backend.project.repository;
 
 import com.crm.backend.project.model.Project;
@@ -8,10 +9,11 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class ProjectRepositoryImpl implements ProjectRepository {
+
     private static final String FIND_ALL_SQL = """
-            SELECT project_id, project_name
+            SELECT project_id, name AS project_name
             FROM projects
-            ORDER BY project_id
+            ORDER BY project_name
             """;
 
     private final JdbcTemplate jdbcTemplate;
@@ -22,8 +24,9 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 
     @Override
     public List<Project> findAll() {
-        return jdbcTemplate.query(FIND_ALL_SQL, (resultSet, rowNumber) -> new Project(
-            UUID.fromString(resultSet.getString("project_id")),
+        return jdbcTemplate.query(FIND_ALL_SQL, (resultSet, rowNumber) ->
+            new Project(
+                UUID.fromString(resultSet.getString("project_id")),
                 resultSet.getString("project_name")
             )
         );
