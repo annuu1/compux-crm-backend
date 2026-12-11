@@ -1,8 +1,8 @@
 package com.crm.backend.project.repository;
 
 import com.crm.backend.project.model.Project;
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -23,7 +23,7 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     @Override
     public List<Project> findAll() {
         return jdbcTemplate.query(FIND_ALL_SQL, (resultSet, rowNumber) -> new Project(
-                resultSet.getLong("project_id"),
+            UUID.fromString(resultSet.getString("project_id")),
                 resultSet.getString("project_name")
             )
         );

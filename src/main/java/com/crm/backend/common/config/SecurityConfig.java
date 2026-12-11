@@ -28,6 +28,7 @@ public class SecurityConfig {
                 // Public endpoints (e.g., Health Check, Swagger, Login if handled locally)
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
+                .requestMatchers("/api/v1/webhook/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 
                 // All other requests require authentication

@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -20,6 +21,13 @@ public class GlobalExceptionHandler {
         ApiResponse<Object> response = new ApiResponse<>(status, null);
         
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiResponse<Object>> handleResponseStatus(ResponseStatusException ex) {
+        ApiStatus status = new ApiStatus(false, 0, ex.getReason());
+        ApiResponse<Object> response = new ApiResponse<>(status, null);
+        return new ResponseEntity<>(response, ex.getStatusCode());
     }
     
     @ExceptionHandler(Exception.class)

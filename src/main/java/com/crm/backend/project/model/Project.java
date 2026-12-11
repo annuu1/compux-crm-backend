@@ -1,8 +1,8 @@
 package com.crm.backend.project.model;
 
-import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record Project(
-        Long project_id,
+        UUID project_id,
         String project_name) {
 }
