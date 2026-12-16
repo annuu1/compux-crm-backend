@@ -32,7 +32,14 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ProjectDto createProject(Long userId, CreateProjectRequest request) {
-        Project project = new Project(UUID.randomUUID(), request.projectName());
+        Project project = new Project(
+                UUID.randomUUID(),
+                userId.toString(),
+                request.projectName(),
+                request.description(),
+                request.status(),
+                null,
+                null);
         return ProjectDto.from(projectRepository.create(
                 userId,
                 project,

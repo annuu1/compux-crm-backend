@@ -38,7 +38,7 @@ class ProjectServiceImplTest {
                 org.mockito.ArgumentMatchers.eq("ACTIVE"));
 
         Project project = projectCaptor.getValue();
-        assertNotNull(project.project_id());
-        assertEquals("Project Alpha", project.project_name());
+        assertNotNull(project.projectId());
+        assertEquals("Project Alpha", project.projectName());
     }
 }

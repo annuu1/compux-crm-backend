@@ -11,21 +11,27 @@ import org.springframework.stereotype.Repository;
 public class ProjectRepositoryImpl implements ProjectRepository {
 
     private static final String FIND_ALL_SQL = """
-            SELECT project_id, name AS project_name
+            SELECT project_id, user_id, name, description, status, created_at, updated_at
             FROM projects
-            ORDER BY project_name
+            ORDER BY name
             """;
 
     private static final String FIND_ALL_BY_USER_ID_SQL = """
-            SELECT project_id, name AS project_name
+            SELECT project_id, user_id, name, description, status, created_at, updated_at
             FROM projects
             WHERE user_id = ?
             ORDER BY name
             """;
 
-        private static final String INSERT_PROJECT_SQL = """
+    private static final String INSERT_PROJECT_SQL = """
             INSERT INTO projects (project_id, user_id, name, description, status)
             VALUES (?, ?, ?, ?, ?)
+            """;
+
+    private static final String FIND_PROJECT_BY_ID_SQL = """
+            SELECT project_id, user_id, name, description, status, created_at, updated_at
+            FROM projects
+            WHERE project_id = ?
             """;
 
     private final JdbcTemplate jdbcTemplate;
@@ -39,7 +45,12 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return jdbcTemplate.query(FIND_ALL_SQL, (resultSet, rowNumber) ->
             new Project(
                 UUID.fromString(resultSet.getString("project_id")),
-                resultSet.getString("project_name")
+                resultSet.getString("user_id"),
+                resultSet.getString("name"),
+                resultSet.getString("description"),
+                resultSet.getString("status"),
+                resultSet.getTimestamp("created_at").toInstant(),
+                resultSet.getTimestamp("updated_at").toInstant()
             )
         );
     }
@@ -49,7 +60,12 @@ public class ProjectRepositoryImpl implements ProjectRepository {
         return jdbcTemplate.query(FIND_ALL_BY_USER_ID_SQL, (resultSet, rowNumber) ->
             new Project(
                 UUID.fromString(resultSet.getString("project_id")),
-                resultSet.getString("project_name")
+                resultSet.getString("user_id"),
+                resultSet.getString("name"),
+                resultSet.getString("description"),
+                resultSet.getString("status"),
+                resultSet.getTimestamp("created_at").toInstant(),
+                resultSet.getTimestamp("updated_at").toInstant()
             )
         , userId.toString());
     }
@@ -57,11 +73,21 @@ public class ProjectRepositoryImpl implements ProjectRepository {
     @Override
     public Project create(Long userId, Project project, String description, String status) {
         jdbcTemplate.update(INSERT_PROJECT_SQL,
-                project.project_id().toString(),
+                project.projectId().toString(),
                 userId.toString(),
-                project.project_name(),
+                project.projectName(),
                 description,
                 status);
-        return project;
+
+        return jdbcTemplate.queryForObject(FIND_PROJECT_BY_ID_SQL, (resultSet, rowNumber) ->
+                new Project(
+                        UUID.fromString(resultSet.getString("project_id")),
+                        resultSet.getString("user_id"),
+                        resultSet.getString("name"),
+                        resultSet.getString("description"),
+                        resultSet.getString("status"),
+                        resultSet.getTimestamp("created_at").toInstant(),
+                        resultSet.getTimestamp("updated_at").toInstant()),
+                project.projectId().toString());
     }
 }

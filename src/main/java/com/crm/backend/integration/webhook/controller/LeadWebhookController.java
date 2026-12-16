@@ -5,6 +5,7 @@ import com.crm.backend.contact.repository.ContactRepository;
 import com.crm.backend.integration.webhook.dto.LeadWebhookRequest;
 import com.crm.backend.common.response.ApiResponse;
 import com.crm.backend.common.response.ApiStatus;
+import io.swagger.v3.oas.annotations.Parameter;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,9 +31,11 @@ public class LeadWebhookController{
     }
 
     @PostMapping("/leads")
-    public ResponseEntity<ApiResponse<Contact>> getLeads(@Valid @RequestBody LeadWebhookRequest request) {
+    public ResponseEntity<ApiResponse<Contact>> getLeads(
+            @Parameter(description = "Project that owns this lead", required = true)
+            @RequestHeader("X-Project-Id") UUID projectId,
+            @Valid @RequestBody LeadWebhookRequest request) {
 
-        UUID projectId = request.getProjectId();
         if (!contactRepository.existsProject(projectId)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown projectId: " + projectId);
         }

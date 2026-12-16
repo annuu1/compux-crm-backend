@@ -27,10 +27,9 @@ class LeadWebhookControllerTest {
                 .email("jordan@example.com")
                 .phone("555-0100")
                 .description("Requested a product demo")
-                .projectId(projectId)
                 .build();
 
-        var response = controller.getLeads(request);
+            var response = controller.getLeads(projectId, request);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -47,7 +46,7 @@ class LeadWebhookControllerTest {
     }
 
     @Test
-    void requiresProjectIdInPayload() {
+    void requestBodyDoesNotRequireProjectId() {
         LeadWebhookRequest request = LeadWebhookRequest.builder()
                 .fullName("Jordan Lee")
                 .phone("555-0100")
@@ -55,8 +54,7 @@ class LeadWebhookControllerTest {
 
         try (var validatorFactory = Validation.buildDefaultValidatorFactory()) {
             var violations = validatorFactory.getValidator().validate(request);
-            assertEquals(1, violations.size());
-            assertEquals("projectId", violations.iterator().next().getPropertyPath().toString());
+            assertEquals(0, violations.size());
         }
     }
 }

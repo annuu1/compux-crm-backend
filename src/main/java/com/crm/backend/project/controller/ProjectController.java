@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.crm.backend.common.response.ApiResponse;
 import com.crm.backend.common.response.ApiStatus;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.http.HttpStatus;
@@ -18,11 +19,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
 
 @RestController
 @RequestMapping("/api/v1/projects")
-@CrossOrigin(origins = "*")
+@SecurityRequirement(name = "bearerAuth")
 public class ProjectController {
     private final ProjectService projectService;
 
